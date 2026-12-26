@@ -1,5 +1,15 @@
 const TOKEN_KEY = 'coadbeat_token';
 
+// Optional backend origin for separate hosting (for example Cloudflare Pages + Render).
+// Leave empty to call the same origin, as with the Docker Compose nginx proxy.
+const API_BASE = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  if (!API_BASE) return path;
+  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -36,13 +46,13 @@ export async function api<T = any>(
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await fetch(apiUrl(path), {
       method: options.method || 'GET',
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError('The API is not reachable. Check that the backend is running on http://127.0.0.1:8000.', 0);
+    throw new ApiError('The API is not reachable. Check that the backend is running.', 0);
   }
   if (!res.ok) {
     let detail: unknown = res.statusText;
@@ -65,7 +75,7 @@ export async function api<T = any>(
 
 export async function downloadReport(path: string, filename?: string): Promise<void> {
   const token = getToken();
-  const res = await fetch(path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(apiUrl(path), { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!res.ok) {
     let detail = 'Download failed.';
     try {

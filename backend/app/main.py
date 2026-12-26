@@ -37,6 +37,18 @@ async def lifespan(_app: FastAPI):
             raise
         finally:
             db.close()
+    if not settings.demo_mode or settings.bootstrap_admin_email:
+        from .services.bootstrap import ensure_bootstrap_admin
+
+        db = SessionLocal()
+        try:
+            ensure_bootstrap_admin(db, settings)
+        except Exception:
+            db.rollback()
+            logger.exception("Bootstrap administrator failed")
+            raise
+        finally:
+            db.close()
     yield
 
 

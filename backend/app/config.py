@@ -23,6 +23,13 @@ def _as_int(value: str | None, default: int) -> int:
         return default
 
 
+def _as_list(value: str | None, default: tuple[str, ...]) -> tuple[str, ...]:
+    if not value:
+        return default
+    items = tuple(item.strip() for item in value.split(",") if item.strip())
+    return items or default
+
+
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "RAT Flea CoadBeat"
@@ -34,8 +41,17 @@ class Settings:
     jwt_secret: str = field(default_factory=lambda: os.getenv("COADBEAT_JWT_SECRET", ""))
     jwt_ttl_minutes: int = 480
     demo_mode: bool = False
-    cors_origins: tuple[str, ...] = ("http://127.0.0.1:5173", "http://localhost:5173")
+    cors_origins: tuple[str, ...] = field(
+        default_factory=lambda: _as_list(
+            os.getenv("COADBEAT_CORS_ORIGINS"), ("http://127.0.0.1:5173", "http://localhost:5173")
+        )
+    )
     max_request_bytes: int = 2_000_000
+
+    # First administrator for a new public deployment (no demo mode).
+    bootstrap_admin_email: str = field(default_factory=lambda: os.getenv("COADBEAT_BOOTSTRAP_ADMIN_EMAIL", ""))
+    bootstrap_admin_password: str = field(default_factory=lambda: os.getenv("COADBEAT_BOOTSTRAP_ADMIN_PASSWORD", ""))
+    bootstrap_admin_name: str = field(default_factory=lambda: os.getenv("COADBEAT_BOOTSTRAP_ADMIN_NAME", "Platform Administrator"))
 
     # Identity
     mfa_issuer: str = "RAT Flea CoadBeat"

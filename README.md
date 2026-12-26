@@ -59,6 +59,15 @@ use. Set `COADBEAT_DEMO_MODE=false` for real tenants.
 Screenshots of the running stack are in `docs/screenshots/` (`brand-*.png` show the current RAT Flea
 branding; the earlier `0*.png` files show the console before the rebrand).
 
+### Free public hosting
+
+`render.yaml` and `backend/Dockerfile` deploy the API on Render free. The console builds
+for Cloudflare Pages, with `VITE_API_BASE_URL` set to the API origin. The database uses
+Neon free PostgreSQL. See [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md) for the steps and
+limits. The Blueprint sets `COADBEAT_ENV=production`, `COADBEAT_DEMO_MODE=false` and a
+generated `COADBEAT_JWT_SECRET`. Set `COADBEAT_BOOTSTRAP_ADMIN_EMAIL` and
+`COADBEAT_BOOTSTRAP_ADMIN_PASSWORD` to create the first administrator.
+
 ### Kubernetes / Helm
 
 ```bash
@@ -120,6 +129,7 @@ scripts/               Installers and SBOM generator
 - [docs/HARDENING.md](docs/HARDENING.md) — production security checklist
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) — common failures and fixes
 - [docs/DEMO_ENVIRONMENT.md](docs/DEMO_ENVIRONMENT.md) — demo data and scenarios
+- [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md) — free public hosting on Render, Neon and Cloudflare Pages
 - [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) — readiness assessment
 - [docs/sbom/coadbeat-sbom.json](docs/sbom/coadbeat-sbom.json) — CycloneDX 1.5 SBOM
 

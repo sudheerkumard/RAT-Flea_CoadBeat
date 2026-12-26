@@ -1,0 +1,32 @@
+# Render Blueprint for the RAT Flea CoadBeat API (free plan).
+# The frontend is hosted separately on Cloudflare Pages. See docs/DEPLOY_FREE.md.
+# Set COADBEAT_DATABASE_URL and COADBEAT_CORS_ORIGINS in the Render dashboard.
+services:
+  - type: web
+    name: rat-flea-coadbeat-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: COADBEAT_ENV
+        value: production
+      - key: COADBEAT_DEMO_MODE
+        value: "false"
+      - key: COADBEAT_JWT_SECRET
+        generateValue: true
+      - key: COADBEAT_DATABASE_URL
+        sync: false
+      - key: COADBEAT_CORS_ORIGINS
+        sync: false
+      - key: COADBEAT_DATA_DIR
+        value: /data
+      - key: COADBEAT_METRICS_ENABLED
+        value: "true"
+      - key: COADBEAT_BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: COADBEAT_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

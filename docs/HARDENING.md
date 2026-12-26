@@ -15,8 +15,8 @@ Checklist for running CoadBeat beyond a local development machine.
 
 - [ ] Terminate TLS at a trusted reverse proxy or ingress. The app itself serves HTTP.
 - [ ] Restrict API and console ports to trusted networks. The Compose file binds to `127.0.0.1` by default.
-- [ ] Set CORS origins to your console URL in `backend/app/config.py` (`cors_origins`) or keep same-origin through the proxy (default).
-- [ ] Add rate limiting for `/api/v1/auth/login` and `/api/v1/auth/demo` at the proxy. The app does not rate limit logins.
+- [ ] Set CORS origins with `COADBEAT_CORS_ORIGINS` (comma-separated console URLs) or keep same-origin through the proxy (default).
+- [ ] Add rate limiting for `/api/v1/auth/login` and `/api/v1/auth/demo` at the proxy as an extra layer. The app has an in-memory login rate limiter and per-account lockout.
 - [ ] Keep `COADBEAT_DEMO_MODE=false` so the demo login endpoint returns 403.
 - [ ] Apply the nginx security headers (provided in `frontend/nginx.conf`: CSP, nosniff, DENY, no-referrer).
 
