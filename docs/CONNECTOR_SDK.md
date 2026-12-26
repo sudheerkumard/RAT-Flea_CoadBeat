@@ -2,14 +2,38 @@
 
 ## Current state (read this first)
 
-The lightweight profile ships **bundled demo feeds only**. No live third-party connector is
-implemented. The `integrations` catalogue describes 27 connectors with the environment variables
-each one needs. The platform never pretends a connector works:
+The lightweight profile ships bundled demo feeds plus **one live connector: Wazuh** (read-only
+alert import from the Wazuh indexer). The `integrations` catalogue describes 27 connectors with the
+environment variables each one needs. The platform never pretends a connector works:
 
-- `status` is one of `demo_feed`, `configured_env_present`, `not_configured`.
-- `live_connector` is always `false` in this build.
-- `POST /integrations/{id}/check` checks environment variables and records a truthful health result (`demo_feed`, `credentials_present_not_verified`, or `not_configured` with missing names).
-- `POST /integrations/{id}/sync` refreshes demo feeds and returns **409** for every other connector: "No live connector is implemented ... Nothing was imported."
+- `status` is one of `demo_feed`, `configured_env_present`, `configured` (verified live), `error`, `not_configured`.
+- `live_connector` is `true` only for Wazuh.
+- `POST /integrations/{id}/check` makes a real authenticated call for Wazuh. For all other connectors it checks environment variables only and records `credentials_present_not_verified` or `not_configured` with missing names.
+- `POST /integrations/{id}/sync` refreshes demo feeds, imports Wazuh alerts for Wazuh, and returns **409** for every other connector: "No live connector is implemented ... Nothing was imported."
+
+## Wazuh live connector
+
+`backend/app/connectors/wazuh.py` reads alerts from the **Wazuh indexer** (`wazuh-alerts-*`
+indices, default HTTPS port 9200) with HTTP basic auth. It does not use the Wazuh manager API
+(port 55000), because that API has no alerts endpoint in Wazuh 4.8 and later. The connector is
+read-only: it never sends a write or active-response request to Wazuh.
+
+| Variable | Meaning |
+| --- | --- |
+| `WAZUH_INDEXER_URL` | Indexer base URL, for example `https://127.0.0.1:9200` |
+| `WAZUH_INDEXER_USER` | Indexer user with read access to `wazuh-alerts-*` |
+| `WAZUH_INDEXER_PASSWORD` | Password for that user |
+| `WAZUH_TENANT_SLUG` | Slug of the one tenant that owns this Wazuh instance (`default` for a bootstrap deployment) |
+| `WAZUH_INDEXER_VERIFY_TLS` | `true` by default. Set `false` only for the default self-signed certificate |
+| `WAZUH_MIN_LEVEL` | Lowest Wazuh rule level to import (default `0`) |
+| `WAZUH_SYNC_LIMIT` | Newest alerts to read per sync (default `200`, max `1000`) |
+
+Sync upserts alerts by (tenant, source `Wazuh`, external ID). Rule level maps to severity:
+10+ critical, 7-9 high, 4-6 medium, 0-3 low. An alert links to an asset when an asset in the
+same tenant has the same name as the Wazuh agent. Imported alerts start as `open`, carry the
+rule ID, level, groups, MITRE data, agent and source IP, and have no recommended actions.
+Nothing is marked validated. The sync reads the newest alerts only; use `WAZUH_MIN_LEVEL` to
+limit volume. Each sync writes one audit event.
 
 ## Connector contract (for future connectors)
 

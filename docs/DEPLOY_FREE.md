@@ -104,6 +104,24 @@ deep links work on Cloudflare Pages.
 | `COADBEAT_BOOTSTRAP_ADMIN_PASSWORD` | Render | First administrator password |
 | `VITE_API_BASE_URL` | Cloudflare Pages | Render API origin. Empty means same origin. |
 
+## Optional: connect Wazuh
+
+Wazuh has a live read-only alert connector. It reads alerts from the Wazuh indexer (default
+HTTPS port 9200). Add these variables on Render to enable it. The Render service must be able
+to reach the indexer over the network.
+
+| Variable | Value |
+| --- | --- |
+| `WAZUH_INDEXER_URL` | For example `https://wazuh.example.com:9200` |
+| `WAZUH_INDEXER_USER` | Indexer user with read access to `wazuh-alerts-*` |
+| `WAZUH_INDEXER_PASSWORD` | Password for that user |
+| `WAZUH_TENANT_SLUG` | `default` (the tenant from the bootstrap administrator) |
+| `WAZUH_INDEXER_VERIFY_TLS` | `false` only when the indexer uses a self-signed certificate |
+
+Then open the console, go to **Integrations**, find **Wazuh**, and choose **Check readiness**.
+When it shows verified, choose **Sync** to import alerts. See `docs/CONNECTOR_SDK.md` for the
+mapping and limits.
+
 ## Limits of the free setup
 
 - **Render free web service sleeps** after about 15 minutes without traffic. The next
@@ -113,8 +131,7 @@ deep links work on Cloudflare Pages.
   audit events and other records. Do not rely on old report files.
 - **No demo users.** With `COADBEAT_DEMO_MODE=false` the login page has no demo buttons and
   `/api/v1/auth/demo` returns 403.
-- **No live connectors or live containment** in this build. Data comes from seeded or
-  imported records. See `docs/PRODUCTION_READINESS.md`.
+- **No live containment** and no live connectors other than Wazuh. Data comes from seeded or imported records. See `docs/PRODUCTION_READINESS.md`.
 - **Password reset emails** need SMTP settings. Without them, the reset request does not
   send mail.
 - **Use HTTPS URLs** in `COADBEAT_CORS_ORIGINS` and `VITE_API_BASE_URL` exactly as the

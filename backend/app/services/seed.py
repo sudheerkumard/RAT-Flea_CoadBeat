@@ -421,7 +421,7 @@ INTEGRATION_ROWS = [
     ("aws_security_hub", "AWS Security Hub", "Cloud security", "not_configured", "Read-only finding import. Set AWS_SECURITY_HUB_REGION and an assumed read-only role."),
     ("azure_defender", "Microsoft Defender for Cloud", "Cloud security", "not_configured", "Read-only recommendations import. Set AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_CLIENT_SECRET."),
     ("gcp_scc", "Google Security Command Center", "Cloud security", "not_configured", "Read-only findings import. Set GCP_ORG_ID and GOOGLE_APPLICATION_CREDENTIALS."),
-    ("wazuh", "Wazuh", "SIEM / XDR", "not_configured", "Alert import through the Wazuh API. Set WAZUH_URL and WAZUH_API_TOKEN."),
+    ("wazuh", "Wazuh", "SIEM / XDR", "not_configured", "Live read-only alert import from the Wazuh indexer. Set WAZUH_INDEXER_URL, WAZUH_INDEXER_USER, WAZUH_INDEXER_PASSWORD and WAZUH_TENANT_SLUG."),
     ("splunk", "Splunk", "SIEM / XDR", "not_configured", "Alert and event enrichment. Set SPLUNK_URL and SPLUNK_TOKEN."),
     ("sentinel", "Microsoft Sentinel", "SIEM / XDR", "not_configured", "Incident import. Set SENTINEL_WORKSPACE_ID and SENTINEL_TOKEN."),
     ("crowdstrike", "CrowdStrike Falcon", "SIEM / XDR", "not_configured", "Detection enrichment. Set CROWDSTRIKE_CLIENT_ID and CROWDSTRIKE_CLIENT_SECRET."),

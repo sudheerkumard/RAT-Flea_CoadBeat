@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from .. import __version__
 from ..audit import append_event, verify_chain
+from ..connectors import wazuh as wazuh_connector
 from ..config import get_settings
 from ..database import get_db
 from ..models import (
@@ -53,7 +54,7 @@ REQUIRED_ENV: dict[str, list[str]] = {
     "aws_security_hub": ["AWS_SECURITY_HUB_REGION", "AWS_READONLY_ROLE_ARN"],
     "azure_defender": ["AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET"],
     "gcp_scc": ["GCP_ORG_ID", "GOOGLE_APPLICATION_CREDENTIALS"],
-    "wazuh": ["WAZUH_URL", "WAZUH_API_TOKEN"],
+    "wazuh": list(wazuh_connector.REQUIRED_ENV),
     "splunk": ["SPLUNK_URL", "SPLUNK_TOKEN"],
     "sentinel": ["SENTINEL_WORKSPACE_ID", "SENTINEL_TOKEN"],
     "crowdstrike": ["CROWDSTRIKE_CLIENT_ID", "CROWDSTRIKE_CLIENT_SECRET"],
@@ -182,7 +183,7 @@ def _integration_payload(integration: Integration) -> dict[str, Any]:
             "required_env": required,
             "env_present": present,
             "env_missing": missing,
-            "live_connector": False,
+            "live_connector": integration.key in wazuh_connector.LIVE_KEYS,
             "mode": "read_only" if integration.key not in {"github", "gitlab", "azure_devops", "bitbucket", "jira", "servicenow", "slack", "teams", "jenkins"} else "write_gated",
         }
     )
@@ -196,32 +197,50 @@ def list_integrations(user: User = Depends(get_current_user), db: Session = Depe
     categories: dict[str, int] = {}
     for i in integrations:
         categories[i.category] = categories.get(i.category, 0) + 1
+    configured_states = {"configured", "configured_env_present"}
     return {
         "items": items,
         "summary": {
             "total": len(integrations),
             "demo_feed": sum(1 for i in integrations if i.status == "demo_feed"),
-            "configured": sum(1 for i in integrations if i.status == "configured_env_present"),
-            "not_configured": sum(1 for i in integrations if i.status not in {"demo_feed", "configured_env_present"}),
+            "configured": sum(1 for i in integrations if i.status in configured_states),
+            "verified": sum(1 for i in integrations if i.status == "configured"),
+            "not_configured": sum(1 for i in integrations if i.status not in configured_states and i.status != "demo_feed"),
         },
         "categories": [{"category": k, "count": v} for k, v in sorted(categories.items())],
-        "notice": "Connector credentials stay in server environment variables and are never returned by the API. The lightweight profile ships bundled demo feeds only; no live third-party connector is implemented.",
+        "notice": "Connector credentials stay in server environment variables and are never returned by the API. Wazuh has a live read-only alert connector through the Wazuh indexer. Other connectors are readiness checks only; no live connector is implemented for them.",
     }
 
 
-def _check_integration(integration: Integration) -> dict[str, Any]:
+def _check_integration(integration: Integration, tenant: Tenant | None = None) -> dict[str, Any]:
     required = REQUIRED_ENV.get(integration.key, [])
     present = [name for name in required if bool(os.getenv(name))]
     missing = [name for name in required if name not in present]
     if integration.status == "demo_feed":
         integration.health = {"last_result": "demo_feed", "checked_at": utcnow().isoformat(), "live": False}
+    elif integration.key in wazuh_connector.LIVE_KEYS:
+        result = wazuh_connector.check(tenant)
+        ok = bool(result.get("ok"))
+        if ok:
+            integration.status = "configured"
+        else:
+            integration.status = "not_configured" if result.get("last_result") == "not_configured" else "error"
+        health: dict[str, Any] = {
+            "last_result": result.get("last_result"),
+            "checked_at": utcnow().isoformat(),
+            "live": ok,
+            "detail": result.get("detail", ""),
+        }
+        if result.get("missing_env"):
+            health["missing_env"] = result["missing_env"]
+        integration.health = health
     elif required and not missing:
         integration.status = "configured_env_present"
         integration.health = {
             "last_result": "credentials_present_not_verified",
             "checked_at": utcnow().isoformat(),
             "live": False,
-            "detail": "All required environment variables are set. A live connector is not implemented in this profile, so the connection was not verified.",
+            "detail": "All required environment variables are set. A live connector is not implemented for this integration, so the connection was not verified.",
         }
     else:
         integration.health = {
@@ -238,8 +257,8 @@ def _check_integration(integration: Integration) -> dict[str, Any]:
 @router.post("/integrations/{integration_id}/check")
 def check_integration(integration_id: int, user: User = Depends(require_perm("integration:manage")), db: Session = Depends(get_db)) -> dict[str, Any]:
     integration = owned_or_404(db, Integration, integration_id, user, "Integration")
-    health = _check_integration(integration)
-    append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.checked", resource_type="integration", resource_id=integration.id, summary=f"{integration.name} readiness checked: {health.get('last_result')}.", metadata={"key": integration.key, "result": health.get("last_result")})
+    health = _check_integration(integration, get_tenant(db, user))
+    append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.checked", resource_type="integration", resource_id=integration.id, summary=f"{integration.name} readiness checked: {health.get('last_result')}.", metadata={"key": integration.key, "result": health.get("last_result"), "live": bool(health.get("live"))})
     db.commit()
     return {"integration": _integration_payload(integration)}
 
@@ -253,6 +272,26 @@ def sync_integration(integration_id: int, user: User = Depends(require_perm("int
         append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.synced", resource_type="integration", resource_id=integration.id, summary=f"{integration.name} demo feed refreshed. No external system was contacted.", metadata={"key": integration.key, "live": False})
         db.commit()
         return {"integration": _integration_payload(integration), "synced": True, "live": False, "message": "Bundled demo feed is active. No external system was contacted."}
+    if integration.key in wazuh_connector.LIVE_KEYS:
+        tenant = get_tenant(db, user)
+        try:
+            result = wazuh_connector.sync(db, tenant, integration)
+        except wazuh_connector.WazuhError as exc:
+            now = utcnow()
+            integration.status = "not_configured" if exc.result == "not_configured" else "error"
+            integration.health = {"last_result": exc.result, "checked_at": now.isoformat(), "live": False, "detail": str(exc)}
+            integration.last_checked_at = now
+            append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.sync_failed", resource_type="integration", resource_id=integration.id, summary=f"{integration.name} live sync failed: {exc.result}. Nothing was imported.", metadata={"key": integration.key, "live": True, "result": exc.result})
+            db.commit()
+            raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+        now = utcnow()
+        message = f"Synced {result['created']} new and updated {result['updated']} alerts from Wazuh ({result['fetched']} fetched, {result['skipped']} skipped)."
+        integration.status = "configured"
+        integration.last_checked_at = now
+        integration.health = {"last_result": "ok", "checked_at": now.isoformat(), "live": True, "detail": message, "last_sync": result}
+        append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.synced", resource_type="integration", resource_id=integration.id, summary=f"{integration.name} live sync: {result['created']} new, {result['updated']} updated, {result['skipped']} skipped alerts.", metadata={"key": integration.key, "live": True, **result})
+        db.commit()
+        return {"integration": _integration_payload(integration), "synced": True, "live": True, "message": message, "result": result}
     raise HTTPException(status_code=409, detail=f"No live connector is implemented for {integration.name} in this deployment profile. Nothing was imported.")
 
 

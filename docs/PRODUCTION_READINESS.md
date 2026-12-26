@@ -93,7 +93,7 @@ not verified end to end with real external systems. The table below shows the cu
 
 | Gap | Status |
 | --- | --- |
-| G-1 Live connectors | Removed. Live connector sync and scanner imports were not verified with real systems. The platform uses seeded and imported data only. |
+| G-1 Live connectors | Only Wazuh is live: read-only alert import from the Wazuh indexer (`WAZUH_INDEXER_*`, bound to one tenant through `WAZUH_TENANT_SLUG`). Other live connector sync and scanner imports are removed. The platform uses seeded and imported data for everything else. |
 | G-5 Object storage | Reduced to local storage adapter (`storage.py`). S3 storage code was removed. Report files are saved under the local data directory. |
 | G-6 Queue/worker | Removed. `jobs` table and `backend/worker.py` were deleted, and the `worker` service was removed from `docker-compose.yml`. Workflows and reports run synchronously in the API process. |
 | G-11 Sandbox | Reduced to process mode. Container sandbox code was removed. Sandbox tests run in a disposable directory with a stripped environment and a timeout. This is not a boundary for hostile code. |

@@ -656,7 +656,7 @@ export function Integrations() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <Stat label="Connectors" value={s.total} />
         <Stat label="Demo feeds active" value={s.demo_feed} />
-        <Stat label="Credentials present" value={s.configured} hint="Not verified — no live connector implemented" />
+        <Stat label="Credentials present" value={s.configured} hint={`${s.verified ?? 0} verified live ${s.verified === 1 ? 'connector' : 'connectors'}`} />
         <Stat label="Not configured" value={s.not_configured} />
       </div>
       {msg && <div className="mb-4"><Notice tone="ok">{msg}</Notice></div>}
@@ -667,7 +667,7 @@ export function Integrations() {
       </div>
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
         {items.map((i: any) => (
-          <Card key={i.id} title={<span className="flex items-center gap-2">{i.name}</span>} subtitle={`${i.category} · mode ${labelize(i.mode)}`} right={<Badge tone={i.status === 'demo_feed' ? 'ok' : i.status === 'configured_env_present' ? 'med' : 'muted'}>{labelize(i.status)}</Badge>}>
+          <Card key={i.id} title={<span className="flex items-center gap-2">{i.name}</span>} subtitle={`${i.category} · mode ${labelize(i.mode)}`} right={<Badge tone={i.status === 'demo_feed' || i.status === 'configured' ? 'ok' : i.status === 'configured_env_present' ? 'med' : 'muted'}>{labelize(i.status)}</Badge>}>
             <p className="text-xs muted mb-3">{i.description}</p>
             {i.required_env?.length > 0 && (
               <div className="mb-3">
@@ -677,7 +677,7 @@ export function Integrations() {
                 </div>
               </div>
             )}
-            <div className="text-[11px] muted mb-3">Last checked: {fmtDate(i.last_checked_at)} · last sync: {fmtDate(i.last_sync_at)}{i.health?.detail ? ` · ${i.health.detail}` : ''}</div>
+            <div className="text-[11px] muted mb-3">{i.live_connector ? 'Live read-only connector. ' : ''}Last checked: {fmtDate(i.last_checked_at)} · last sync: {fmtDate(i.last_sync_at)}{i.health?.detail ? ` · ${i.health.detail}` : ''}</div>
             {can('integration:manage') && (
               <div className="flex gap-2">
                 <button className="btn btn-sm" disabled={busy !== null} onClick={() => act(i.id, 'check')}>{busy === `${i.id}-check` ? 'Checking…' : 'Check readiness'}</button>

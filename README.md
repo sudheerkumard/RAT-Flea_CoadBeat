@@ -88,7 +88,7 @@ Be clear about the boundaries of this build:
 | Risk model, policy engine, workflow, approvals, validation, sandbox, regression tests, reports (PDF/HTML/CSV/JSON/SARIF), audit chain, RBAC, tenant scoping | Implemented and covered by `backend/tests` (21 tests) |
 | Demo workspace | Synthetic and labelled. Seeded only when `COADBEAT_DEMO_MODE` is true (default only in development) |
 | AI agents | 12 deterministic rule-based agents. **No model provider is called.** Tokens and cost are zero |
-| Live third-party connectors | **None implemented.** Demo feeds are bundled; other connectors check environment-variable readiness only and refuse sync with HTTP 409 |
+| Live third-party connectors | **Wazuh only, read-only.** Alerts are imported from the Wazuh indexer (see `docs/CONNECTOR_SDK.md`). Demo feeds are bundled; all other connectors check environment-variable readiness only and refuse sync with HTTP 409 |
 | Source control / PRs | Local draft packages only. Nothing is pushed or merged. No auto-merge path exists |
 | Containment | Allowed only in `controlled_response` mode, requires approval, and executes **demo-only** on the demo tenant |
 | Cloud posture | From imported read-only snapshots. No live cloud API is called |
