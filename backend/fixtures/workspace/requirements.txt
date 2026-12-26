@@ -1,0 +1,4 @@
+# RAT Flea CoadBeat synthetic payments service — authorised demo workspace.
+# These pins intentionally represent a pre-remediation state.
+requests==2.19.0
+PyYAML==5.1

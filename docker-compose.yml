@@ -1,0 +1,92 @@
+# RAT Flea CoadBeat — self-hosted profile.
+# Local demo:   docker compose up --build   (console on http://127.0.0.1:8080)
+# Host ports can be changed with COADBEAT_FRONTEND_PORT and COADBEAT_BACKEND_PORT.
+# Production:   set COADBEAT_ENV=production, COADBEAT_JWT_SECRET and strong DB passwords,
+#               then set COADBEAT_DEMO_MODE=false and expose only the frontend.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-coadbeat}
+      POSTGRES_USER: ${POSTGRES_USER:-coadbeat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-coadbeat_local_change_me}
+    volumes:
+      - coadbeat_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-coadbeat} -d ${POSTGRES_DB:-coadbeat}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [coadbeat]
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      COADBEAT_ENV: ${COADBEAT_ENV:-development}
+      COADBEAT_DEMO_MODE: ${COADBEAT_DEMO_MODE:-true}
+      COADBEAT_DATA_DIR: /data
+      COADBEAT_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-coadbeat}:${POSTGRES_PASSWORD:-coadbeat_local_change_me}@db:5432/${POSTGRES_DB:-coadbeat}
+      COADBEAT_JWT_SECRET: ${COADBEAT_JWT_SECRET:-}
+      COADBEAT_OIDC_ENABLED: ${COADBEAT_OIDC_ENABLED:-false}
+      COADBEAT_STORAGE_BACKEND: ${COADBEAT_STORAGE_BACKEND:-local}
+      COADBEAT_S3_BUCKET: ${COADBEAT_S3_BUCKET:-}
+      COADBEAT_QUEUE_ENABLED: ${COADBEAT_QUEUE_ENABLED:-false}
+      COADBEAT_METRICS_ENABLED: ${COADBEAT_METRICS_ENABLED:-true}
+      COADBEAT_SANDBOX_MODE: ${COADBEAT_SANDBOX_MODE:-process}
+      COADBEAT_AUDIT_SINK_FILE: ${COADBEAT_AUDIT_SINK_FILE:-}
+      COADBEAT_AUDIT_SINK_WEBHOOK: ${COADBEAT_AUDIT_SINK_WEBHOOK:-}
+    volumes:
+      - coadbeat_data:/data
+    ports:
+      - "127.0.0.1:${COADBEAT_BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [coadbeat]
+
+  worker:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    command: ["python", "worker.py"]
+    environment:
+      COADBEAT_ENV: ${COADBEAT_ENV:-development}
+      COADBEAT_DEMO_MODE: ${COADBEAT_DEMO_MODE:-true}
+      COADBEAT_DATA_DIR: /data
+      COADBEAT_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-coadbeat}:${POSTGRES_PASSWORD:-coadbeat_local_change_me}@db:5432/${POSTGRES_DB:-coadbeat}
+      COADBEAT_QUEUE_ENABLED: ${COADBEAT_QUEUE_ENABLED:-true}
+    volumes:
+      - coadbeat_data:/data
+    networks: [coadbeat]
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${COADBEAT_FRONTEND_PORT:-8080}:8080"
+    networks: [coadbeat]
+
+volumes:
+  coadbeat_pgdata:
+  coadbeat_data:
+
+networks:
+  coadbeat:
+    driver: bridge

@@ -1,0 +1,49 @@
+# Default values for the CoadBeat Helm chart.
+# Override with: helm upgrade --install coadbeat ./deploy/helm/coadbeat -f my-values.yaml
+
+image:
+  backend: ghcr.io/rat-flea/coadbeat-backend:0.1.0
+  frontend: ghcr.io/rat-flea/coadbeat-frontend:0.1.0
+  pullPolicy: IfNotPresent
+
+replicaCount:
+  backend: 2
+  frontend: 2
+
+environment: production
+demoMode: false
+jwtSecret: ""            # REQUIRED unless existingSecret is set
+existingSecret: ""       # name of a pre-created Secret with key COADBEAT_JWT_SECRET
+databaseUrl: ""          # REQUIRED: postgresql+psycopg://user:pass@host:5432/coadbeat
+
+resources:
+  backend:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  frontend:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 128Mi }
+
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: ""
+
+service:
+  backendPort: 8000
+  frontendPort: 8080
+
+ingress:
+  enabled: false
+  className: nginx
+  host: coadbeat.example.com
+  tlsSecret: ""
+
+networkPolicy:
+  enabled: true
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile: { type: RuntimeDefault }

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: coadbeat
+description: RAT Flea CoadBeat — enterprise autonomous security risk validation and remediation platform
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://ratfleacyber.com
+maintainers:
+  - name: RAT Flea Cyber

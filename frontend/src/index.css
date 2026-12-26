@@ -1,0 +1,250 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* RAT Flea Cyber family fonts, self-hosted (same families as ratfleacyber.com). */
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/big-shoulders-display-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(/fonts/big-shoulders-display-800-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/ibm-plex-mono-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/ibm-plex-mono-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/ibm-plex-mono-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/fonts/instrument-sans-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/fonts/instrument-sans-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/fonts/instrument-sans-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/fonts/instrument-sans-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * RAT Flea Cyber design system for RAT Flea CoadBeat.
+ * Same tokens as ratfleacyber.com and RAT Flea Pentest: dark "operations floor"
+ * chrome (sidebar, top bar, sign-in), grey HMI content panels, blue for flow,
+ * amber for alarms, green for ok, red for critical. Light and dark themes are
+ * both provided; the chrome stays dark in both, as on the website.
+ */
+:root {
+  color-scheme: light;
+  --body: 'Instrument Sans', 'Inter Variable', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'IBM Plex Mono', 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+  --display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+
+  /* Light HMI panels */
+  --bg: #eceef0;
+  --panel: #f8f9fa;
+  --panel2: #e2e5e8;
+  --ink: #141a20;
+  --muted: #5b7187;
+  --line: #cfd4da;
+  --accent: #0b5fa5;
+  --accent-ink: #ffffff;
+  --accent-soft: #d6e5f3;
+  --alarm: #b06800;
+  --ok: #2b7a4b;
+  --crit: #b93b4c;
+  --shadow: 0 1px 2px rgba(15, 23, 32, 0.05);
+}
+.dark {
+  color-scheme: dark;
+  /* Dark operations theme */
+  --bg: #11161b;
+  --panel: #182028;
+  --panel2: #202a34;
+  --ink: #e7ecf0;
+  --muted: #aab5c0;
+  --line: #2a343e;
+  --accent: #5fa9ea;
+  --accent-ink: #08131e;
+  --accent-soft: #163049;
+  --alarm: #f0ad3d;
+  --ok: #5cc08a;
+  --crit: #f08c98;
+  --shadow: none;
+}
+/* Dark operations band: navigation, top bar and sign-in always use the
+ * family dark chrome tokens, in light mode too. */
+.rf-ops {
+  color-scheme: dark;
+  --bg: #0c1218;
+  --panel: #121b24;
+  --panel2: #192531;
+  --ink: #eaf0f5;
+  --muted: #8494a3;
+  --line: #22303d;
+  --accent: #5fb0f0;
+  --accent-ink: #07111a;
+  --accent-soft: #143049;
+  --alarm: #f3b14a;
+  --ok: #5fca8e;
+  --crit: #f08c98;
+  --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--alarm); outline-offset: 2px; }
+
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.card-soft { background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; }
+.hr { border-top: 1px solid var(--line); }
+.eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+
+.nav-link {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 11px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #9db0c2;
+  border: 1px solid transparent; text-align: left; transition: background 120ms, color 120ms;
+}
+.nav-link:hover { color: #eaf0f5; background: #192531; }
+.nav-link.active { color: #eaf0f5; background: #192531; font-weight: 600; box-shadow: inset 3px 0 0 #5fb0f0; }
+.nav-link.active svg { color: #5fb0f0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  cursor: pointer; transition: filter 120ms, background 120ms, border-color 120ms; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.06); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn-danger { background: var(--crit); color: #1b0707; border-color: transparent; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover:not(:disabled) { color: var(--ink); filter: none; }
+.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 5px; }
+
+/* Controls inside the dark operations band */
+.rf-ops .btn { background: #121b24; border-color: #33485b; color: #eaf0f5; }
+.rf-ops .btn:hover:not(:disabled) { border-color: #5fb0f0; filter: none; }
+.rf-ops .btn-primary { background: #5fb0f0; border-color: transparent; color: #07111a; }
+.rf-ops .btn-primary:hover:not(:disabled) { background: #7cc2f7; }
+.rf-ops .btn-ghost { background: transparent; border-color: transparent; color: #b6c3cf; }
+.rf-ops .btn-ghost:hover:not(:disabled) { background: #192531; color: #eaf0f5; }
+.rf-ops .input, .rf-ops .select, .rf-ops .textarea { background: #121b24; border-color: #33485b; color: #eaf0f5; }
+.rf-ops .input::placeholder { color: #8494a3; }
+.rf-ops .input:focus, .rf-ops .select:focus, .rf-ops .textarea:focus { border-color: #5fb0f0; box-shadow: 0 0 0 2px rgba(95, 176, 240, 0.22); }
+.rf-ops select option { background: #121b24; color: #eaf0f5; }
+
+.input, .select, .textarea {
+  width: 100%; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.textarea { min-height: 90px; font-family: inherit; resize: vertical; }
+.label { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  border: 1px solid var(--line); background: var(--panel2); color: var(--muted); white-space: nowrap;
+}
+.badge-crit { background: rgba(185, 59, 76, 0.12); color: #b93b4c; border-color: rgba(185, 59, 76, 0.32); }
+.badge-high { background: rgba(240, 173, 61, 0.16); color: #b06800; border-color: rgba(240, 173, 61, 0.38); }
+.badge-med { background: rgba(11, 95, 165, 0.10); color: #0b5fa5; border-color: rgba(11, 95, 165, 0.28); }
+.badge-low { background: rgba(43, 122, 75, 0.12); color: #2b7a4b; border-color: rgba(43, 122, 75, 0.3); }
+.badge-ok { background: rgba(43, 122, 75, 0.12); color: #2b7a4b; border-color: rgba(43, 122, 75, 0.3); }
+.badge-violet { background: rgba(101, 82, 168, 0.12); color: #6250b0; border-color: rgba(101, 82, 168, 0.3); }
+.badge-muted { background: var(--panel2); color: var(--muted); }
+.dark .badge-crit { background: rgba(240, 140, 152, 0.14); color: #f08c98; border-color: rgba(240, 140, 152, 0.34); }
+.dark .badge-high { background: rgba(240, 173, 61, 0.14); color: #f0ad3d; border-color: rgba(240, 173, 61, 0.36); }
+.dark .badge-med { background: rgba(95, 169, 234, 0.14); color: #8cc9f5; border-color: rgba(95, 169, 234, 0.34); }
+.dark .badge-low, .dark .badge-ok { background: rgba(92, 192, 138, 0.14); color: #5cc08a; border-color: rgba(92, 192, 138, 0.34); }
+.dark .badge-violet { background: rgba(171, 156, 240, 0.14); color: #ab9cf0; border-color: rgba(171, 156, 240, 0.34); }
+
+table.cb { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.cb th { text-align: left; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.cb td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.cb tr:last-child td { border-bottom: none; }
+table.cb tbody tr.clickable:hover { background: var(--panel2); cursor: pointer; }
+
+.scroll-x { overflow-x: auto; }
+.prose-sm p { margin: 0 0 8px; }
+.pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; }
+.link { color: var(--accent); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+.recharts-cartesian-axis-tick text { fill: var(--muted); font-size: 11px; }
+.recharts-default-tooltip { background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; }
+.recharts-tooltip-item, .recharts-tooltip-label { color: var(--ink) !important; }
+
+@media (max-width: 900px) {
+  .sidebar { position: fixed; z-index: 50; top: 0; bottom: 0; left: 0; transform: translateX(-100%); transition: transform 180ms ease; }
+  .sidebar.open { transform: translateX(0); }
+}
