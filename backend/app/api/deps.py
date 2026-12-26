@@ -38,11 +38,6 @@ def get_current_user(
     if user is None or not user.is_active or user.tenant_id != tenant_id:
         raise HTTPException(status_code=401, detail="Account is inactive or no longer valid for this tenant.")
     request.state.tenant_id = user.tenant_id
-    try:
-        if db.bind is not None and db.bind.dialect.name == "postgresql":
-            db.execute(__import__("sqlalchemy").text("SET LOCAL app.tenant_id = :tid"), {"tid": str(user.tenant_id)})
-    except Exception:
-        pass
     return user
 
 

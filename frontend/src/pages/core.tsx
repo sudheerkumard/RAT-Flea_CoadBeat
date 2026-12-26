@@ -8,45 +8,6 @@ import { Badge, Card, ErrorBox, KeyVals, MiniBar, Modal, Notice, PageHeader, Pag
 
 const RISK_COLORS: Record<string, string> = { critical: '#e8707f', high: '#f3b14a', medium: '#5fb0f0', low: '#5cc08a', informational: '#8494a3' };
 
-export function AICopilot() {
-  const [status, setStatus] = useState<any>(null);
-  const [summary, setSummary] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadStatus = async () => {
-    try { setStatus(await api('/api/v1/ai/status')); } catch (e: any) { setError(e.message); }
-  };
-  useEffect(() => { void loadStatus(); }, []);
-
-  const runSummary = async () => {
-    setBusy('summary'); setError(null);
-    try { const res = await api('/api/v1/ai/executive-summary', { method: 'POST' }); setSummary(res.summary); }
-    catch (e: any) { setError(e.message); }
-    finally { setBusy(null); }
-  };
-
-  return (
-    <div>
-      <PageHeader eyebrow="AI Copilot" title="AI-assisted explanations" subtitle="AI only explains. It never changes scores, priorities, approvals or actions." />
-      {error && <ErrorBox message={error} />}
-      <Card title="Provider status">
-        <KeyVals rows={[
-          ['Available', status ? (status.available ? 'Yes' : 'No') : '—'],
-          ['Model', status?.model || '—'],
-          ['Base URL configured', status ? String(status.base_url_configured) : '—'],
-        ]} />
-        {!status?.available && <Notice tone="warn">Set COADBEAT_NARRATIVE_ENABLED=true and provide COADBEAT_NARRATIVE_BASE_URL and COADBEAT_NARRATIVE_API_KEY to enable AI features.</Notice>}
-      </Card>
-      <div className="mt-4">
-        <Card title="Executive posture summary" right={<button className="btn btn-sm btn-primary" onClick={runSummary} disabled={busy !== null}>{busy === 'summary' ? 'Generating…' : 'Generate'}</button>}>
-          {summary ? <div className="text-sm leading-relaxed whitespace-pre-wrap">{summary}</div> : <div className="text-sm muted">No summary generated yet.</div>}
-        </Card>
-      </div>
-    </div>
-  );
-}
-
 export function Login() {
   const { login, loginDemo, demoUsers, demoMode, verifyMfa, requestPasswordReset, confirmPasswordReset, startOidc } = useAuth();
   const [email, setEmail] = useState('');

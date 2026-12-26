@@ -559,22 +559,11 @@ def _safe_env() -> dict[str, str]:
 
 
 def _run_sandbox_tests(sandbox: Path, scope: str) -> subprocess.CompletedProcess:
-    settings = get_settings()
-    if settings.sandbox_mode == "docker":
-        cmd = [
-            "docker", "run", "--rm", "--network", settings.sandbox_network,
-            "--memory=256m", "--cpus=1", "--read-only", "--tmpfs", "/tmp:size=64m",
-            "-v", f"{sandbox.resolve()}:/work:ro", "-w", "/work",
-            settings.sandbox_docker_image, "python", "-I", "test_app.py", scope,
-        ]
-        cwd = None
-    else:
-        cmd = [sys.executable, "-I", "test_app.py", scope]
-        cwd = str(sandbox)
+    cmd = [sys.executable, "-I", "test_app.py", scope]
     return subprocess.run(
         cmd,
-        cwd=cwd,
-        env=_safe_env() if cwd else None,
+        cwd=str(sandbox),
+        env=_safe_env(),
         capture_output=True,
         text=True,
         timeout=SANDBOX_TIMEOUT_SECONDS,
@@ -604,7 +593,7 @@ def run_sandbox_test(
         "verification": {},
         "changes_applied": [],
         "sandbox": {
-            "isolation": "docker_container" if get_settings().sandbox_mode == "docker" else "disposable_directory_process",
+            "isolation": "disposable_directory_process",
             "production_write_access": False,
             "network_credentials_provided": False,
             "timeout_seconds": SANDBOX_TIMEOUT_SECONDS,

@@ -20,7 +20,6 @@ from ..models import (
     AuditEvent,
     Finding,
     Integration,
-    Job,
     RemediationProposal,
     Report,
     Tenant,
@@ -183,7 +182,7 @@ def _integration_payload(integration: Integration) -> dict[str, Any]:
             "required_env": required,
             "env_present": present,
             "env_missing": missing,
-            "live_connector": bool((integration.health or {}).get("live")),
+            "live_connector": False,
             "mode": "read_only" if integration.key not in {"github", "gitlab", "azure_devops", "bitbucket", "jira", "servicenow", "slack", "teams", "jenkins"} else "write_gated",
         }
     )
@@ -254,14 +253,7 @@ def sync_integration(integration_id: int, user: User = Depends(require_perm("int
         append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.synced", resource_type="integration", resource_id=integration.id, summary=f"{integration.name} demo feed refreshed. No external system was contacted.", metadata={"key": integration.key, "live": False})
         db.commit()
         return {"integration": _integration_payload(integration), "synced": True, "live": False, "message": "Bundled demo feed is active. No external system was contacted."}
-    from ..services.connectors import live_sync_integration
-
-    result = live_sync_integration(db, integration, user)
-    append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.synced", resource_type="integration", resource_id=integration.id, summary=f"{integration.name} live sync: {'ok' if result.get('ok') else 'failed'}.", metadata={"key": integration.key, "live": True, "result": result})
-    db.commit()
-    if not result.get("ok"):
-        raise HTTPException(status_code=409, detail=f"Live sync failed: {result.get('error') or result.get('missing')}.")
-    return {"integration": _integration_payload(integration), "synced": True, "live": True, "message": "Live connector verified and synced.", "result": result}
+    raise HTTPException(status_code=409, detail=f"No live connector is implemented for {integration.name} in this deployment profile. Nothing was imported.")
 
 
 # ---------------------------------------------------------------------------
@@ -462,78 +454,6 @@ def update_user(user_id: int, payload: UserUpdate, user: User = Depends(require_
 # Global search
 # ---------------------------------------------------------------------------
 
-
-@router.post("/integrations/import/semgrep", status_code=201)
-def import_semgrep(payload: dict[str, Any], user: User = Depends(require_perm("integration:manage")), db: Session = Depends(get_db)) -> dict[str, Any]:
-    from ..services.connectors import import_semgrep_report
-
-    tenant = get_tenant(db, user)
-    count = import_semgrep_report(db, tenant.id, payload)
-    append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.imported", resource_type="integration", resource_id="semgrep", summary=f"Imported {count} Semgrep findings.")
-    db.commit()
-    return {"imported": count, "source": "semgrep"}
-
-
-@router.post("/integrations/import/trivy", status_code=201)
-def import_trivy(payload: dict[str, Any], user: User = Depends(require_perm("integration:manage")), db: Session = Depends(get_db)) -> dict[str, Any]:
-    from ..services.connectors import import_trivy_report
-
-    tenant = get_tenant(db, user)
-    count = import_trivy_report(db, tenant.id, payload)
-    append_event(db, tenant_id=user.tenant_id, actor=user, action="integration.imported", resource_type="integration", resource_id="trivy", summary=f"Imported {count} Trivy findings.")
-    db.commit()
-    return {"imported": count, "source": "trivy"}
-
-
-@router.post("/jobs", status_code=201)
-def create_job(payload: dict[str, Any], user: User = Depends(require_perm("admin:manage")), db: Session = Depends(get_db)) -> dict[str, Any]:
-    from ..services.jobs import enqueue
-
-    tenant = get_tenant(db, user)
-    job = enqueue(db, payload["job_type"], payload.get("payload", {}), tenant_id=tenant.id, created_by=user.name)
-    append_event(db, tenant_id=user.tenant_id, actor=user, action="job.enqueued", resource_type="job", resource_id=job.id, summary=f"Enqueued {job.job_type}.")
-    db.commit()
-    return {"id": job.id, "status": job.status, "job_type": job.job_type}
-
-
-@router.get("/jobs")
-def list_jobs(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
-    from ..models import Job
-
-    jobs = list(db.scalars(select(Job).where(Job.tenant_id == user.tenant_id).order_by(Job.id.desc())).all()) if hasattr(Job, "tenant_id") else []
-    return {"items": [{"id": j.id, "job_type": j.job_type, "status": j.status, "created_at": j.created_at.isoformat() if j.created_at else None, "completed_at": j.completed_at.isoformat() if j.completed_at else None, "error": j.error, "result": j.result} for j in jobs]}
-
-
-@router.get("/ai/status")
-def ai_status(user: User = Depends(get_current_user)) -> dict[str, Any]:
-    from ..services.ai import ai_available
-
-    s = get_settings()
-    return {"available": ai_available(), "model": s.narrative_model, "base_url_configured": bool(s.narrative_base_url)}
-
-
-@router.post("/ai/executive-summary")
-def ai_executive_summary(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
-    from ..services.ai import executive_summary
-
-    tenant = get_tenant(db, user)
-    from ..services.dashboard import build_dashboard
-
-    ctx = build_dashboard(db, tenant)
-    return {"summary": executive_summary(ctx)}
-
-
-@router.post("/ai/explain-finding/{finding_id}")
-def ai_explain_finding(finding_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
-    from ..services.ai import explain_finding
-
-    from ..models import Finding
-
-    finding = db.get(Finding, finding_id)
-    if not finding or finding.tenant_id != user.tenant_id:
-        raise HTTPException(status_code=404, detail="Finding not found.")
-    ctx = {"code": finding.code, "title": finding.title, "description": finding.description, "risk_score": finding.risk_score, "risk_category": finding.risk_category, "validation_status": finding.validation_status, "status": finding.status}
-    return {"explanation": explain_finding(ctx)}
 
 
 @router.get("/search")

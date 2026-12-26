@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import { Layout } from './layout';
 import { Spinner } from './ui';
-import { AICopilot, Assets, Executive, FindingDetail, Findings, Login, Operations, Validation } from './pages/core';
+import { Assets, Executive, FindingDetail, Findings, Login, Operations, Validation } from './pages/core';
 import { AISecurity, AppSec, AttackPaths, Cloud, Graph, Investigation, Risk, SupplyChain, ThreatModeling } from './pages/intel';
 import { Admin, Agents, Audit, Compliance, Exceptions, Integrations, Policy, PullRequests, Remediation, Reports } from './pages/govern';
 
@@ -60,7 +60,6 @@ export default function App() {
           <Route path="/reports" element={<Protected><Reports /></Protected>} />
           <Route path="/audit" element={<Protected><Audit /></Protected>} />
           <Route path="/admin" element={<Protected><Admin /></Protected>} />
-          <Route path="/ai" element={<Protected><AICopilot /></Protected>} />
           <Route path="*" element={<Protected><NotFound /></Protected>} />
         </Routes>
       </AuthProvider>
