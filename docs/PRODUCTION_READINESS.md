@@ -21,14 +21,13 @@ from production are integrations, identity federation, operational hardening and
 | Frontend build | `tsc -b` strict passes; Vite production build passes; 25 routes render in browser smoke checks (dashboard, findings, remediation, attack paths) |
 | Database migration | Alembic initial migration generated from metadata and applied to a clean SQLite database; `alembic current` reports head |
 | PDF generation | ReportLab produces a valid `%PDF-` file; download returns `application/pdf` |
-| Compose / Helm / Terraform | Files provided. **Docker images were not built and Compose was not run in this session.** Terraform is a reference outline and was not planned or applied. |
+| Compose / Helm / Terraform | Docker images build and `docker compose up -d --build` starts `db`, `backend` and `frontend`. All three services report healthy. `/health`, `/` and `/api/v1/auth/config` through the frontend return 200. Helm was not rendered. Terraform is a reference outline and was not planned or applied. |
 | SBOM | `docs/sbom/coadbeat-sbom.json` generated from installed Python and locked npm direct dependencies (27 components) |
 
 ## Not verified
 
-- Docker Compose startup end-to-end (postgres service, nginx proxy, healthchecks).
 - Helm template rendering or installation (`helm lint`/`helm template` not run).
-- PostgreSQL runtime behaviour (tests ran on SQLite; migrations were not run on PostgreSQL).
+- PostgreSQL runtime behaviour beyond migration head and health checks (tests run on SQLite).
 - Restore from backup.
 - Load, performance and soak testing.
 - Browser end-to-end tests across every module at multiple breakpoints (spot checks only, see README).
@@ -75,30 +74,50 @@ from production are integrations, identity federation, operational hardening and
 
 ## Progress update (2026-12-26)
 
-The following gaps were addressed in code. Items that need external systems or
-credentials remain documented as partial.
+This update keeps the identity basics and the safety checks. It removes features that were
+not verified end to end with real external systems. The table below shows the current state.
+
+### Kept and verified
 
 | Gap | Status |
 | --- | --- |
-| G-2 SSO/MFA/password reset | OIDC authorization-code flow with PKCE, TOTP MFA setup/verify/disable, password reset request/confirm, change password. SAML still not implemented. |
+| G-2 SSO/MFA/password reset | OIDC authorization-code flow with PKCE, TOTP MFA setup/verify/disable, password reset request/confirm, change password. SAML is not implemented. Live OIDC was not checked because no credentials were available. |
 | G-3 Login rate limiting/lockout | In-memory rate limiter plus per-account failed-login counter and temporary lockout. Login attempts are recorded in `login_attempts`. |
 | G-4 Audit externalisation | Append-only file sink and optional webhook sink added to `append_event`. Hash chain unchanged. |
-| G-5 Object storage | S3-compatible adapter (`storage_backend=s3`) with local fallback. Report PDFs use it. |
-| G-6 Queue/worker | Database-backed `jobs` table plus worker process (`backend/worker.py`) calling the same service functions. |
 | G-7 Observability | `/metrics` (Prometheus text), `/health/ready`, request counters and durations. |
 | G-10 Approval binding | `approvals.requester_id` and `decided_by_id` stored; separation of duties checks user IDs when present. |
-| G-11 Sandbox | Optional container mode (`COADBEAT_SANDBOX_MODE=docker`) with no network, read-only root and memory limit. |
-| G-12 RLS | PostgreSQL RLS policies added in migration, keyed by `app.tenant_id` session variable. |
 | G-13 CSV formula injection | Leading `= + - @` values are quoted in CSV export. |
-| G-14 Retention | `retention_cleanup` job handler deletes reports older than the configured age. |
-| G-15 Bundle size | Route-level code splitting not yet applied; single chunk remains. |
-| G-19 Narrative layer | Optional OpenAI-compatible phrasing layer added, off by default; deterministic core unchanged. |
-| G-1 Live connectors | Connectivity verification and sync for 20 connectors; Semgrep and Trivy report import implemented. Other connectors verify credentials only. |
-| G-8 pgvector/semantic search | Not implemented; profile claim remains open. |
-| G-9 Containment | Still demo-only on non-demo tenants; live SOAR connector not implemented. |
-| G-16 Dependency pinning | Requirements still use ranges; not hash-pinned. |
-| G-17 Restore drill | Procedure documented in `scripts/restore_drill.md`; not yet executed. |
-| G-18 Terraform | Still a reference outline; not applied. |
-| G-20 Demo mode | Already gated; enforce `COADBEAT_DEMO_MODE=false` in production. |
+| G-20 Demo mode | Gated by `COADBEAT_DEMO_MODE`. Production deploys must set it to `false`. |
 
-Verified in this update: `pytest` 21 passed; frontend `tsc -b`/Vite build passed; Alembic autogenerate applied; metrics endpoint added.
+### Removed or reduced to the verified path
+
+| Gap | Status |
+| --- | --- |
+| G-1 Live connectors | Removed. Live connector sync and scanner imports were not verified with real systems. The platform uses seeded and imported data only. |
+| G-5 Object storage | Reduced to local storage adapter (`storage.py`). S3 storage code was removed. Report files are saved under the local data directory. |
+| G-6 Queue/worker | Removed. `jobs` table and `backend/worker.py` were deleted, and the `worker` service was removed from `docker-compose.yml`. Workflows and reports run synchronously in the API process. |
+| G-11 Sandbox | Reduced to process mode. Container sandbox code was removed. Sandbox tests run in a disposable directory with a stripped environment and a timeout. This is not a boundary for hostile code. |
+| G-12 RLS | Removed from the migration. Tenant isolation uses application query scoping only. |
+| G-14 Retention | Removed with the job queue. No automatic retention job runs now. |
+| G-19 Narrative layer | Removed. No LLM or AI phrasing layer is called. Explanations use deterministic template text. |
+
+The config settings for S3 storage (`COADBEAT_STORAGE_BACKEND`, `COADBEAT_S3_*`), container sandbox
+(`COADBEAT_SANDBOX_MODE`, `COADBEAT_SANDBOX_DOCKER_IMAGE`, `COADBEAT_SANDBOX_NETWORK`) and AI narrative
+(`COADBEAT_NARRATIVE_*`) are kept in `backend/app/config.py` and `.env.example`. No code reads them
+at this time, except `storage_backend` and `sandbox_mode` are defaulted to the local/process path.
+
+### Still open
+
+| Gap | Status |
+| --- | --- |
+| G-8 pgvector/semantic search | Not implemented. |
+| G-9 Containment | Still demo-only on non-demo tenants. No live SOAR connector. |
+| G-15 Bundle size | Route-level code splitting not applied. Single chunk remains. |
+| G-16 Dependency pinning | Requirements still use ranges. Not hash-pinned. |
+| G-17 Restore drill | Procedure documented in `scripts/restore_drill.md`. Not yet executed. |
+| G-18 Terraform | Reference outline only. Not planned or applied. |
+
+Verified in this update: `pytest` 21 passed; frontend `tsc -b`/Vite build passed; Alembic head applies on
+PostgreSQL; `docker compose up -d --build` built both images and started the `db`, `backend` and `frontend`
+services in the healthy state. Docker Compose uses `COADBEAT_DEMO_MODE=true` by default for local use.
+A public deployment must set `COADBEAT_DEMO_MODE=false` and a strong `COADBEAT_JWT_SECRET`.

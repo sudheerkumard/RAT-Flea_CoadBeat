@@ -80,7 +80,7 @@ def upgrade() -> None:
         batch_op.add_column(sa.Column('identity_provider', sa.String(length=30), server_default='local', nullable=False))
         batch_op.add_column(sa.Column('external_subject', sa.String(length=255), nullable=True))
         batch_op.add_column(sa.Column('totp_secret', sa.String(length=64), nullable=True))
-        batch_op.add_column(sa.Column('mfa_enabled', sa.Boolean(), server_default=sa.text('0'), nullable=False))
+        batch_op.add_column(sa.Column('mfa_enabled', sa.Boolean(), server_default=sa.false(), nullable=False))
         batch_op.add_column(sa.Column('password_reset_token_hash', sa.String(length=128), nullable=True))
         batch_op.add_column(sa.Column('password_reset_expires_at', sa.DateTime(), nullable=True))
         batch_op.add_column(sa.Column('failed_login_count', sa.Integer(), server_default='0', nullable=False))

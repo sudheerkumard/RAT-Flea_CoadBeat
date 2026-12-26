@@ -52,26 +52,6 @@ services:
       retries: 12
     networks: [coadbeat]
 
-  worker:
-    build:
-      context: ./backend
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-      backend:
-        condition: service_healthy
-    command: ["python", "worker.py"]
-    environment:
-      COADBEAT_ENV: ${COADBEAT_ENV:-development}
-      COADBEAT_DEMO_MODE: ${COADBEAT_DEMO_MODE:-true}
-      COADBEAT_DATA_DIR: /data
-      COADBEAT_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-coadbeat}:${POSTGRES_PASSWORD:-coadbeat_local_change_me}@db:5432/${POSTGRES_DB:-coadbeat}
-      COADBEAT_QUEUE_ENABLED: ${COADBEAT_QUEUE_ENABLED:-true}
-    volumes:
-      - coadbeat_data:/data
-    networks: [coadbeat]
-
   frontend:
     build:
       context: ./frontend
